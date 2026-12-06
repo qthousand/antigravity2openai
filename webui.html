@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity2OpenAI · Official ACP Gateway</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad-1: rgba(99, 102, 241, 0.16);
+      --bg-grad-2: rgba(16, 185, 129, 0.12);
+      --card: rgba(15, 23, 42, 0.76);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --card-hover: rgba(148, 163, 184, 0.28);
+      --input-bg: rgba(2, 6, 23, 0.65);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #818cf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 12% -10%, var(--bg-grad-1), transparent 60%),
+        radial-gradient(800px 500px at 90% 10%, var(--bg-grad-2), transparent 60%),
+        var(--bg);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 20px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--card-border); background: rgba(15, 23, 42, 0.8);
+    }
+    .badge.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+    .badge.warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); }
+    .badge.err { color: #f87171; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
+    .badge.info { color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.14); }
+
+    button, .btn {
+      appearance: none; border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.85); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { border-color: var(--card-hover); transform: translateY(-1px); background: rgba(51, 65, 85, 0.9); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: rgba(129, 140, 248, 0.45);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #818cf8, #6366f1); }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); background: rgba(127, 29, 29, 0.28); }
+    .btn-danger:hover { background: rgba(153, 27, 27, 0.45); border-color: rgba(239, 68, 68, 0.55); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+    @media (max-width: 960px) { .col-6 { grid-column: span 12; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px;
+    }
+    .card-title { margin: 0; font-size: 1.04rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--card-border); border-radius: 10px;
+      padding: 9px 12px; font-size: 0.86rem; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent-2);
+    }
+    .mono { font-family: var(--mono); font-size: 0.81rem; }
+    textarea { min-height: 112px; resize: vertical; font-family: var(--mono); font-size: 0.79rem; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab-btn {
+      padding: 6px 12px; font-size: 0.78rem; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7); color: var(--muted);
+    }
+    .tab-btn.active {
+      background: rgba(99, 102, 241, 0.22); color: #e0e7ff;
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    pre.snippet {
+      margin: 0; padding: 12px; border-radius: 10px;
+      background: rgba(2, 6, 23, 0.82); border: 1px solid var(--card-border);
+      font-family: var(--mono); font-size: 0.77rem; color: #cbd5e1;
+      overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+    }
+
+    .method-box {
+      padding: 14px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.45); border: 1px solid var(--card-border);
+      margin-bottom: 12px;
+    }
+    .method-box:last-child { margin-bottom: 0; }
+    .method-title { font-size: 0.9rem; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+
+    .pool-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+    .acc-card {
+      padding: 14px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.52); border: 1px solid var(--card-border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .acc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .acc-email { font-weight: 700; font-size: 0.92rem; word-break: break-all; }
+    .acc-slug { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); }
+
+    .quota-row { display: flex; flex-direction: column; gap: 4px; }
+    .quota-meta { display: flex; justify-content: space-between; font-size: 0.77rem; }
+    .bar-track {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16); overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .fill-green { background: linear-gradient(90deg, #10b981, #34d399); }
+    .fill-amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .fill-red { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    .chat-box {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border);
+    }
+    .chat-out {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(2, 6, 23, 0.75); border: 1px solid var(--card-border);
+      font-size: 0.84rem; white-space: pre-wrap; display: none;
+    }
+
+    .auth-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(10px); display: none; place-items: center; z-index: 50; padding: 16px;
+    }
+    .auth-modal {
+      width: 100%; max-width: 440px; padding: 24px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--card-border);
+      border-radius: var(--radius); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--card-border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">🛸</div>
+        <div>
+          <h1>Antigravity2OpenAI</h1>
+          <p data-i18n="subtitle">官方 ACP 引擎 · 5% 额度感知多账号自动轮询网关</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="cliHeaderBadge" class="badge warn">CLI: Checking...</span>
+        <span id="poolHeaderBadge" class="badge info">Pool: 0 / 0</span>
+        <button id="langToggleBtn" class="btn-sm" onclick="toggleLang()">🌐 EN</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Card 1: API Endpoint & Key -->
+      <section class="card col-6">
+        <div class="card-header">
+          <h2 class="card-title">🚀 <span data-i18n="card1Title">API 接入与测试</span></h2>
+          <span class="badge ok" data-i18n="openaiReady">OpenAI Compatible</span>
+        </div>
+
+        <div class="field">
+          <label data-i18n="baseUrlLabel">OpenAI Base URL (兼容 /chat/completions 与 /responses)</label>
+          <div class="input-row">
+            <input id="baseUrlInput" type="text" class="mono" readonly />
+            <button class="btn-sm" onclick="copyValue('baseUrlInput')" data-i18n="copyBtn">复制</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="apiKeyLabel">Gateway API Key</label>
+          <div class="input-row">
+            <input id="apiKeyInput" type="password" class="mono" readonly />
+            <button class="btn-sm" onclick="toggleKeyVis()" id="visBtn" data-i18n="showBtn">显示</button>
+            <button class="btn-sm" onclick="copyValue('apiKeyInput')" data-i18n="copyBtn">复制</button>
+            <button class="btn-sm btn-danger" onclick="rotateKey()" data-i18n="rotateBtn">重置</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="card-header" style="margin-bottom:8px;">
+            <label style="margin:0;" data-i18n="snippetLabel">客户端快速配置</label>
+            <button class="btn-sm" onclick="copySnippet()" data-i18n="copySnippetBtn">复制代码</button>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="setSnippetTab('clients', this)">Cherry Studio / NextChat / Cursor</button>
+            <button class="tab-btn" onclick="setSnippetTab('curl', this)">cURL</button>
+            <button class="tab-btn" onclick="setSnippetTab('python', this)">Python SDK</button>
+          </div>
+          <pre id="snippetPre" class="snippet"></pre>
+        </div>
+
+        <div class="chat-box">
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:8px;" data-i18n="quickTestTitle">⚡ 在线对话连通性测试</label>
+          <div class="input-row" style="margin-bottom:8px;">
+            <select id="testModelSelect" style="max-width:210px;">
+              <option value="gemini-4-carbon">gemini-4-carbon</option>
+              <option value="gemini-4-neon">gemini-4-neon</option>
+              <option value="claude-opus-5-5">claude-opus-5-5</option>
+              <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
+              <option value="antigravity-default">antigravity-default</option>
+            </select>
+            <input id="testPromptInput" type="text" placeholder="Say hello in one sentence." value="Hello! Reply with OK and your model name." />
+            <button id="sendTestBtn" class="btn-primary" onclick="sendQuickTest()" data-i18n="sendBtn">发送</button>
+          </div>
+          <div id="chatTestOut" class="chat-out"></div>
+        </div>
+      </section>
+
+      <!-- Card 2: Add Antigravity Accounts -->
+      <section class="card col-6">
+        <div class="card-header">
+          <h2 class="card-title">➕ <span data-i18n="card2Title">添加账号凭证（3 种零门槛方式）</span></h2>
+          <button id="installCliBtn" class="btn-sm btn-primary hidden" onclick="installCli()">⚡ <span data-i18n="installCliBtn">自动下载官方 CLI</span></button>
+        </div>
+
+        <div id="cliStatusBanner" class="method-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;font-size:0.86rem;" id="cliStatusTitle">Official agy CLI</div>
+            <div class="muted mono" id="cliPathText" style="font-size:0.75rem;">...</div>
+          </div>
+          <button id="reinstallCliBtn" class="btn-sm" onclick="installCli()">⚡ <span data-i18n="downloadCliBtn">下载 / 更新 CLI</span></button>
+        </div>
+
+        <!-- Method A: Google OAuth -->
+        <div class="method-box">
+          <div class="method-title">🔗 <span data-i18n="methodATitle">方式 A：免装客户端 · 官方 Google OAuth 授权</span></div>
+          <p class="muted" style="margin:0 0 10px;" data-i18n="methodADesc">适用于无头 VPS、Docker 或未安装 Antigravity 的电脑。生成官方登录链接，在任意浏览器登录后把回调 URL 或授权码贴回即可。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button id="startOauthBtn" class="btn-primary btn-sm" onclick="startOauth()" data-i18n="genAuthBtn">生成 Google 登录链接</button>
+          </div>
+          <div id="oauthStep2" class="hidden">
+            <div class="input-row" style="margin-bottom:8px;">
+              <input id="oauthUrlInput" type="text" class="mono" readonly />
+              <a id="oauthOpenLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-success" data-i18n="openLinkBtn">打开授权</a>
+              <button class="btn-sm" onclick="copyValue('oauthUrlInput')" data-i18n="copyBtn">复制</button>
+            </div>
+            <div class="input-row">
+              <input id="oauthCodeInput" type="text" placeholder="Paste authorization code or callback URL here" />
+              <button id="completeOauthBtn" class="btn-primary btn-sm" onclick="completeOauth()" data-i18n="completeLoginBtn">完成登录</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Method B: 1-Click Local Extract -->
+        <div class="method-box">
+          <div class="method-title">💻 <span data-i18n="methodBTitle">方式 B：一键提取本机已登录的 Antigravity 凭证</span></div>
+          <p class="muted" style="margin:0 0 10px;" data-i18n="methodBDesc">自动读取 Windows 凭据管理器 / macOS 钥匙串 / Linux ~/.gemini 中的官方 OAuth 登录态，一键导入轮询池。</p>
+          <button id="extractLocalBtn" class="btn-success btn-sm" onclick="extractLocal()" data-i18n="extractBtn">一键扫描并导入本机账号</button>
+        </div>
+
+        <!-- Method C: Paste OAuth JSON -->
+        <div class="method-box">
+          <div class="method-title">📋 <span data-i18n="methodCTitle">方式 C：直接粘贴 OAuth JSON 凭证</span></div>
+          <textarea id="importJsonInput" placeholder='{ "token": { "access_token": "...", "refresh_token": "..." }, "auth_method": "consumer", "id_token_email": "alice@example.com" }'></textarea>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+            <button id="importJsonBtn" class="btn-primary btn-sm" onclick="importJson()" data-i18n="importJsonBtn">导入 JSON 凭证</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Multi-Account Pool -->
+      <section class="card col-12">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📊 <span data-i18n="card3Title">多账号 5% 额度感知轮询池</span></h2>
+            <div class="muted" data-i18n="card3Sub">当任一账号剩余额度 ≤ 5% 或遇到 429/鉴权失效时，自动无缝切换至下一个健康账号</div>
+          </div>
+          <div class="header-actions">
+            <span class="badge ok" data-i18n="failoverBadge">5% Auto-Failover Active</span>
+            <span id="poolCountBadge" class="badge info">Healthy: 0 / 0</span>
+            <button id="refreshPoolBtn" class="btn-sm btn-primary" onclick="refreshQuotas()">🔄 <span data-i18n="refreshBtn">刷新额度</span></button>
+          </div>
+        </div>
+        <div id="poolContainer" class="pool-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Remote Auth Modal -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-modal">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">🔐 <span data-i18n="authTitle">输入 Gateway API Key</span></h2>
+      <p class="muted" style="margin:0 0 14px;" data-i18n="authDesc">检测到远程访问（或已开启本地强制鉴权）。请输入控制台打印的 sk-agy-... 密钥以管理账号池。</p>
+      <div class="field">
+        <input id="modalKeyInput" type="password" class="mono" placeholder="sk-agy-..." onkeydown="if(event.key==='Enter')submitModalKey()" />
+      </div>
+      <div id="authModalErr" class="muted" style="color:#f87171;margin-bottom:10px;display:none;"></div>
+      <button class="btn-primary" style="width:100%;justify-content:center;" onclick="submitModalKey()" data-i18n="unlockBtn">解锁面板</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let LANG = 'zh';
+    let API_KEY = '';
+    let ACTIVE_TAB = 'clients';
+    let CURRENT_LOGIN_ID = '';
+    let STATUS_DATA = null;
+
+    const I18N = {
+      zh: {
+        subtitle: '官方 ACP 引擎 · 5% 额度感知多账号自动轮询网关',
+        card1Title: 'API 接入与测试',
+        openaiReady: 'OpenAI 兼容接口',
+        baseUrlLabel: 'OpenAI Base URL（支持 /v1/chat/completions 与 /v1/responses）',
+        apiKeyLabel: 'Gateway API Key',
+        copyBtn: '复制',
+        showBtn: '显示',
+        hideBtn: '隐藏',
+        rotateBtn: '重置',
+        snippetLabel: '客户端快速配置',
+        copySnippetBtn: '复制代码',
+        quickTestTitle: '⚡ 在线对话连通性测试',
+        sendBtn: '发送',
+        card2Title: '添加账号凭证（3 种零门槛方式）',
+        installCliBtn: '自动下载官方 CLI',
+        downloadCliBtn: '下载 / 更新 CLI',
+        methodATitle: '方式 A：免装客户端 · 官方 Google OAuth 授权',
+        methodADesc: '适用于无头 VPS、Docker 或未安装 Antigravity 的电脑。生成官方登录链接，在任意浏览器登录后把回调 URL 或授权码贴回即可。',
+        genAuthBtn: '生成 Google 登录链接',
+        openLinkBtn: '打开授权',
+        completeLoginBtn: '完成登录',
+        methodBTitle: '方式 B：一键提取本机已登录的 Antigravity 凭证',
+        methodBDesc: '自动读取 Windows 凭据管理器 / macOS 钥匙串 / Linux ~/.gemini 中的官方 OAuth 登录态，一键导入轮询池。',
+        extractBtn: '一键扫描并导入本机账号',
+        methodCTitle: '方式 C：直接粘贴 OAuth JSON 凭证',
+        importJsonBtn: '导入 JSON 凭证',
+        card3Title: '多账号 5% 额度感知轮询池',
+        card3Sub: '当任一账号剩余额度 ≤ 5% 或遇到 429/鉴权失效时，自动无缝切换至下一个健康账号',
+        failoverBadge: '5% 自动熔断切换已启用',
+        refreshBtn: '刷新额度',
+        authTitle: '输入 Gateway API Key',
+        authDesc: '检测到远程访问（或已开启本地强制鉴权）。请输入控制台打印的 sk-agy-... 密钥以管理账号池。',
+        unlockBtn: '解锁面板',
+        emptyPool: '暂无账号，请使用上方任意一种方式添加 Antigravity Google 账号。',
+        healthy: '健康',
+        authFailed: '需重新授权',
+        cooldown: '冷却中',
+        remove: '移除',
+      },
+      en: {
+        subtitle: 'Official ACP Engine · 5% Quota-Aware Multi-Account Round-Robin Pool',
+        card1Title: 'API Endpoint & Key',
+        openaiReady: 'OpenAI Compatible',
+        baseUrlLabel: 'OpenAI Base URL (supports /v1/chat/completions & /v1/responses)',
+        apiKeyLabel: 'Gateway API Key',
+        copyBtn: 'Copy',
+        showBtn: 'Show',
+        hideBtn: 'Hide',
+        rotateBtn: 'Rotate',
+        snippetLabel: 'Quick Client Snippets',
+        copySnippetBtn: 'Copy Snippet',
+        quickTestTitle: '⚡ Quick Chat Test',
+        sendBtn: 'Send',
+        card2Title: 'Add Antigravity Accounts (3 Foolproof Ways)',
+        installCliBtn: 'Auto-Download Official CLI',
+        downloadCliBtn: 'Download / Update CLI',
+        methodATitle: 'Method A: Google OAuth Login (No Client Needed)',
+        methodADesc: 'Works on headless VPS, Docker, or machines without Antigravity IDE. Open the official link, authorize, and paste back the code or callback URL.',
+        genAuthBtn: 'Generate Google Login Link',
+        openLinkBtn: 'Open Auth URL',
+        completeLoginBtn: 'Complete Login',
+        methodBTitle: 'Method B: 1-Click Extract from Local Antigravity',
+        methodBDesc: 'Reads local Windows Credential Manager / macOS Keychain / Linux ~/.gemini credentials automatically.',
+        extractBtn: 'Extract from Local Antigravity',
+        methodCTitle: 'Method C: Paste OAuth JSON Credential',
+        importJsonBtn: 'Import JSON',
+        card3Title: 'Multi-Account 5% Quota-Aware Pool',
+        card3Sub: 'Automatically skips accounts at <= 5% quota and fails over seamlessly on 429 or auth errors',
+        failoverBadge: '5% Auto-Failover Active',
+        refreshBtn: 'Refresh Quotas',
+        authTitle: 'Enter Gateway API Key',
+        authDesc: 'Remote access detected. Enter the sk-agy-... key printed in your server console.',
+        unlockBtn: 'Unlock Dashboard',
+        emptyPool: 'No accounts loaded yet. Use any of the 3 methods above to add an Antigravity Google account.',
+        healthy: 'Healthy',
+        authFailed: 'Auth Failed',
+        cooldown: 'Cooldown',
+        remove: 'Remove',
+      }
+    };
+
+    function t(k) { return (I18N[LANG] && I18N[LANG][k]) || k; }
+
+    function applyI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[LANG][key]) el.textContent = I18N[LANG][key];
+      });
+      document.getElementById('langToggleBtn').textContent = LANG === 'zh' ? '🌐 EN' : '🌐 中文';
+      const visInput = document.getElementById('apiKeyInput');
+      document.getElementById('visBtn').textContent = visInput.type === 'password' ? t('showBtn') : t('hideBtn');
+      if (STATUS_DATA) renderPool(STATUS_DATA.pool);
+    }
+
+    function toggleLang() {
+      LANG = LANG === 'zh' ? 'en' : 'zh';
+      applyI18n();
+      renderSnippet();
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'rgba(239,68,68,0.6)' : 'rgba(16,185,129,0.5)';
+      el.style.color = isErr ? '#fca5a5' : '#6ee7b7';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const headers = new Headers(opts.headers || {});
+      if (API_KEY) headers.set('Authorization', 'Bearer ' + API_KEY);
+      if (opts.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+      const res = await fetch(url, { ...opts, headers });
+      if (res.status === 401) {
+        document.getElementById('authOverlay').style.display = 'grid';
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || (data.error && data.error.message) || ('HTTP ' + res.status));
+      }
+      return data;
+    }
+
+    function baseV1Url() { return window.location.origin + '/v1'; }
+
+    function renderSnippet() {
+      const base = baseV1Url();
+      const key = API_KEY || 'sk-agy-...';
+      let text = '';
+      if (ACTIVE_TAB === 'clients') {
+        text = `API Base URL : ${base}\nAPI Key      : ${key}\nModel        : gemini-4-carbon / gemini-4-neon / claude-opus-5-5 / claude-sonnet-5-5`;
+      } else if (ACTIVE_TAB === 'curl') {
+        text = `curl ${base}/chat/completions \\\n  -H "Authorization: Bearer ${key}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"gemini-4-carbon","messages":[{"role":"user","content":"Hello!"}]}'`;
+      } else {
+        text = `from openai import OpenAI\n\nclient = OpenAI(base_url="${base}", api_key="${key}")\nresp = client.chat.completions.create(\n    model="gemini-4-carbon",\n    messages=[{"role": "user", "content": "Hello!"}],\n)\nprint(resp.choices[0].message.content)`;
+      }
+      document.getElementById('snippetPre').textContent = text;
+    }
+
+    function setSnippetTab(tab, btn) {
+      ACTIVE_TAB = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSnippet();
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => showToast('Copied!')).catch(() => showToast('Copy failed', true));
+    }
+    function copyValue(id) { copyText(document.getElementById(id).value || ''); }
+    function copySnippet() { copyText(document.getElementById('snippetPre').textContent || ''); }
+
+    function toggleKeyVis() {
+      const inp = document.getElementById('apiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      document.getElementById('visBtn').textContent = inp.type === 'password' ? t('showBtn') : t('hideBtn');
+    }
+
+    function barClass(pct) {
+      if (pct > 20) return 'fill-green';
+      if (pct > 5) return 'fill-amber';
+      return 'fill-red';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderPool(pool) {
+      const wrap = document.getElementById('poolContainer');
+      const total = pool ? pool.total : 0;
+      const healthy = pool ? pool.healthy : 0;
+      document.getElementById('poolHeaderBadge').textContent = `Pool: ${healthy} / ${total}`;
+      document.getElementById('poolCountBadge').textContent = `Healthy: ${healthy} / ${total}`;
+
+      if (!pool || !pool.accounts || pool.accounts.length === 0) {
+        wrap.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:18px;text-align:center;border:1px dashed var(--card-border);border-radius:12px;">${esc(t('emptyPool'))}</div>`;
+        return;
+      }
+      const nowSec = Date.now() / 1000;
+      wrap.innerHTML = pool.accounts.map(acc => {
+        const gPct = Number(acc.gemini_pct || 0);
+        const cPct = Number(acc.third_party_pct || 0);
+        const inCooldown = (acc.cooldown_until && ((acc.cooldown_until.gemini || 0) > nowSec || (acc.cooldown_until['3p'] || 0) > nowSec));
+        let badge = `<span class="badge ok">${esc(t('healthy'))}</span>`;
+        if (!acc.auth_ok) badge = `<span class="badge err">${esc(t('authFailed'))}</span>`;
+        else if (inCooldown) badge = `<span class="badge warn">${esc(t('cooldown'))}</span>`;
+
+        return `
+          <div class="acc-card">
+            <div class="acc-top">
+              <div>
+                <div class="acc-email">${esc(acc.email)}</div>
+                <div class="acc-slug">${esc(acc.slug)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${badge}
+                <button class="btn-sm btn-danger" onclick="removeAccount('${esc(acc.slug)}')">🗑 ${esc(t('remove'))}</button>
+              </div>
+            </div>
+            <div class="quota-row">
+              <div class="quota-meta"><span>Gemini Quota</span><span class="mono">${gPct.toFixed(1)}% ${acc.gemini_reset ? '· ' + esc(acc.gemini_reset.replace('T',' ').replace('Z','')) : ''}</span></div>
+              <div class="bar-track"><div class="bar-fill ${barClass(gPct)}" style="width:${Math.max(0, Math.min(100, gPct))}%"></div></div>
+            </div>
+            <div class="quota-row">
+              <div class="quota-meta"><span>Claude / 3P Quota</span><span class="mono">${cPct.toFixed(1)}% ${acc.third_party_reset ? '· ' + esc(acc.third_party_reset.replace('T',' ').replace('Z','')) : ''}</span></div>
+              <div class="bar-track"><div class="bar-fill ${barClass(cPct)}" style="width:${Math.max(0, Math.min(100, cPct))}%"></div></div>
+            </div>
+            ${acc.last_error ? `<div class="muted" style="color:#fca5a5;font-size:0.75rem;word-break:break-word;">⚠ ${esc(acc.last_error)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderStatus(data) {
+      STATUS_DATA = data;
+      document.getElementById('baseUrlInput').value = baseV1Url();
+      if (data.api_key) API_KEY = data.api_key;
+      document.getElementById('apiKeyInput').value = API_KEY;
+      renderSnippet();
+
+      const hdrBadge = document.getElementById('cliHeaderBadge');
+      const installTopBtn = document.getElementById('installCliBtn');
+      const cliTitle = document.getElementById('cliStatusTitle');
+      const cliPath = document.getElementById('cliPathText');
+      if (data.agy_installed) {
+        hdrBadge.className = 'badge ok';
+        hdrBadge.textContent = 'CLI: Ready ✓';
+        installTopBtn.classList.add('hidden');
+        cliTitle.textContent = 'Official agy CLI: Installed ✓';
+        cliPath.textContent = data.agy_path;
+      } else {
+        hdrBadge.className = 'badge warn';
+        hdrBadge.textContent = 'CLI: Missing';
+        installTopBtn.classList.remove('hidden');
+        cliTitle.textContent = 'Official agy CLI: Not Installed';
+        cliPath.textContent = 'Click download to install verified official binary';
+      }
+      renderPool(data.pool);
+    }
+
+    async function loadStatus() {
+      const data = await apiFetch('/api/admin/status');
+      renderStatus(data);
+    }
+
+    async function bootstrap() {
+      document.getElementById('baseUrlInput').value = baseV1Url();
+      try {
+        const res = await fetch('/api/admin/bootstrap').then(r => r.json());
+        if (res.loopback_auto_auth && res.api_key) {
+          API_KEY = res.api_key;
+          await loadStatus();
+          return;
+        }
+      } catch (e) {}
+
+      const saved = sessionStorage.getItem('agy_gateway_key') || '';
+      if (saved) {
+        API_KEY = saved;
+        try {
+          await loadStatus();
+          return;
+        } catch (e) {
+          sessionStorage.removeItem('agy_gateway_key');
+        }
+      }
+      document.getElementById('authOverlay').style.display = 'grid';
+    }
+
+    async function submitModalKey() {
+      const k = document.getElementById('modalKeyInput').value.trim();
+      const errEl = document.getElementById('authModalErr');
+      if (!k) return;
+      API_KEY = k;
+      try {
+        await loadStatus();
+        sessionStorage.setItem('agy_gateway_key', k);
+        document.getElementById('authOverlay').style.display = 'none';
+        errEl.style.display = 'none';
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = 'block';
+      }
+    }
+
+    async function rotateKey() {
+      if (!confirm(LANG === 'zh' ? '确定要重置 Gateway API Key 吗？旧密钥将立即失效。' : 'Rotate Gateway API Key? Existing clients using the old key will fail.')) return;
+      try {
+        const res = await apiFetch('/api/admin/key/rotate', { method: 'POST', body: '{}' });
+        API_KEY = res.api_key;
+        sessionStorage.setItem('agy_gateway_key', API_KEY);
+        await loadStatus();
+        showToast('API Key rotated');
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function installCli() {
+      const btns = [document.getElementById('installCliBtn'), document.getElementById('reinstallCliBtn')];
+      btns.forEach(b => b.disabled = true);
+      try {
+        await apiFetch('/api/admin/cli/install', { method: 'POST' });
+        await loadStatus();
+        showToast('Official agy CLI installed ✓');
+      } catch (e) { showToast(e.message, true); }
+      finally { btns.forEach(b => b.disabled = false); }
+    }
+
+    async function extractLocal() {
+      const btn = document.getElementById('extractLocalBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/accounts/extract-local', { method: 'POST' });
+        await loadStatus();
+        showToast(`Imported ${res.imported} local account(s)`);
+      } catch (e) { showToast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function importJson() {
+      const raw = document.getElementById('importJsonInput').value.trim();
+      if (!raw) return showToast('Please paste OAuth JSON first', true);
+      const btn = document.getElementById('importJsonBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/accounts/import', {
+          method: 'POST',
+          body: JSON.stringify({ credential: raw })
+        });
+        document.getElementById('importJsonInput').value = '';
+        await loadStatus();
+        showToast(`Imported ${res.email}`);
+      } catch (e) { showToast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function startOauth() {
+      const btn = document.getElementById('startOauthBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/accounts/oauth/start', { method: 'POST' });
+        CURRENT_LOGIN_ID = res.login_id;
+        document.getElementById('oauthUrlInput').value = res.auth_url;
+        document.getElementById('oauthOpenLink').href = res.auth_url;
+        document.getElementById('oauthStep2').classList.remove('hidden');
+        showToast('Google Auth URL ready');
+      } catch (e) { showToast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function completeOauth() {
+      const code = document.getElementById('oauthCodeInput').value.trim();
+      if (!CURRENT_LOGIN_ID || !code) return showToast('Paste authorization code or URL first', true);
+      const btn = document.getElementById('completeOauthBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/accounts/oauth/complete', {
+          method: 'POST',
+          body: JSON.stringify({ login_id: CURRENT_LOGIN_ID, code_or_url: code })
+        });
+        CURRENT_LOGIN_ID = '';
+        document.getElementById('oauthCodeInput').value = '';
+        document.getElementById('oauthStep2').classList.add('hidden');
+        await loadStatus();
+        showToast(`Logged in: ${res.email}`);
+      } catch (e) { showToast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function refreshQuotas() {
+      const btn = document.getElementById('refreshPoolBtn');
+      btn.disabled = true;
+      try {
+        await apiFetch('/v1/accounts/refresh', { method: 'POST' });
+        await loadStatus();
+        showToast('Quotas refreshed');
+      } catch (e) { showToast(e.message, true); }
+      finally { btn.disabled = false; }
+    }
+
+    async function removeAccount(slug) {
+      if (!confirm(`Remove account ${slug}?`)) return;
+      try {
+        await apiFetch('/api/admin/accounts/' + encodeURIComponent(slug), { method: 'DELETE' });
+        await loadStatus();
+        showToast(`Removed ${slug}`);
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function sendQuickTest() {
+      const model = document.getElementById('testModelSelect').value;
+      const prompt = document.getElementById('testPromptInput').value.trim();
+      if (!prompt) return;
+      const btn = document.getElementById('sendTestBtn');
+      const out = document.getElementById('chatTestOut');
+      btn.disabled = true;
+      out.style.display = 'block';
+      out.textContent = 'Sending...';
+      try {
+        const res = await fetch('/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + API_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+        const accHdr = res.headers.get('X-ACP-Account') || 'unknown';
+        const quotaHdr = res.headers.get('X-ACP-Quota-Remaining') || 'unknown';
+        const data = await res.json();
+        if (!res.ok) throw new Error((data.error && data.error.message) || data.detail || ('HTTP ' + res.status));
+        const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
+        out.textContent = `[X-ACP-Account: ${accHdr} | Quota: ${quotaHdr}]\n\n${reply}`;
+      } catch (e) {
+        out.textContent = 'Error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    applyI18n();
+    renderSnippet();
+    bootstrap();
+  </script>
+</body>
+</html>

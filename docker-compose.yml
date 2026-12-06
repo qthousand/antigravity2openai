@@ -1,0 +1,16 @@
+services:
+  antigravity2openai:
+    build: .
+    container_name: antigravity2openai
+    ports:
+      - "${PORT:-18331}:18331"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=18331
+      - AGY_DATA_DIR=/app/data
+      # Optional: set a fixed API key instead of auto-generating sk-agy-...
+      # - GATEWAY_API_KEY=sk-agy-your-custom-key
+      # Optional: require API key even from 127.0.0.1
+      # - AGY_REQUIRE_LOCAL_AUTH=1
+    restart: unless-stopped

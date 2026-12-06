@@ -1,0 +1,12 @@
+data/
+profiles/
+sessions/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+gateway-token
+gemini-api-key
+.env
+*.dpapi
+.pytest_cache/
